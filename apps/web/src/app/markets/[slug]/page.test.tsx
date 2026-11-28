@@ -39,6 +39,17 @@ describe("market detail route", () => {
     expect(metadata.description).toContain("장날은 매월");
   });
 
+  it("keeps reviewed markets outside the search focus open but noindex", async () => {
+    const focus = await generateMetadata({ params: Promise.resolve({ slug: "용인중앙시장-389b4a24" }) });
+    const other = await generateMetadata({ params: Promise.resolve({ slug: "고성오일시장-709aad4b" }) });
+
+    expect(focus.robots).toBeUndefined();
+    expect(other.robots).toEqual({ index: false, follow: true });
+    expect(other.alternates?.canonical).toBe(`${SITE_URL}/markets/고성오일시장-709aad4b`);
+    render(await MarketPage({ params: Promise.resolve({ slug: "고성오일시장-709aad4b" }) }));
+    expect(screen.getByRole("heading", { level: 1 })).toBeInTheDocument();
+  });
+
   it("marks unknown schedules as noindex", async () => {
     const market = publicMarkets.find((item) => item.schedule.kind === "unknown")!;
 

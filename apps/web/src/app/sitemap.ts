@@ -8,7 +8,7 @@ import { getMarketPagePath, SITE_URL } from "../lib/market-seo";
 export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const { markets, launchRegions, isMarketIndexable, findMarketEditorial, findMarketHighlights } = await loadCatalog();
+  const { markets, launchRegions, isMarketInSearch, findMarketEditorial, findMarketHighlights } = await loadCatalog();
   return [
     { url: SITE_URL, changeFrequency: "daily", priority: 1 },
     { url: `${SITE_URL}/about`, changeFrequency: "monthly", priority: 0.8 },
@@ -19,7 +19,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...DAY_PATTERNS.map((pattern) => ({ url: `${SITE_URL}/jangnal/days/${pattern}`, changeFrequency: "daily" as const, priority: 0.7 })),
     { url: `${SITE_URL}/privacy`, changeFrequency: "yearly", priority: 0.3 },
     { url: `${SITE_URL}/terms`, changeFrequency: "yearly", priority: 0.3 },
-    ...markets.filter(isMarketIndexable).map((market) => ({
+    ...markets.filter(isMarketInSearch).map((market) => ({
       // 페이지 canonical과 같은 퍼센트 인코딩 주소로 낸다.
       url: `${SITE_URL}${encodeURI(getMarketPagePath(market))}`,
       // 방문자 제보가 승인되면 페이지 내용이 바뀌므로 승인 시각도 후보에 넣는다. 형식은 YYYY-MM-DD로 맞춘다.

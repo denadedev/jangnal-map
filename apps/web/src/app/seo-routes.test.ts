@@ -14,18 +14,18 @@ import { metadata as thisWeekMetadata } from "./this-week/page";
 import robots from "./robots";
 import sitemap from "./sitemap";
 
-const { findMarketEditorial, isMarketIndexable, reviewedMarkets } = createCatalog(loadJsonSnapshot());
+const { findMarketEditorial, isMarketInSearch, reviewedMarkets } = createCatalog(loadJsonSnapshot());
 
 describe("SEO metadata routes", () => {
-  it("publishes exactly every indexable market with unique canonical URLs", async () => {
+  it("publishes exactly the search-focus markets with unique canonical URLs", async () => {
     const entries = (await sitemap());
     const urls = entries.map(({ url }) => url);
     const indexableUrls = reviewedMarkets
-      .filter(isMarketIndexable)
+      .filter(isMarketInSearch)
       .map((market) => `${SITE_URL}${encodeURI(getMarketPagePath(market))}`)
       .sort();
 
-    expect(entries).toHaveLength(112);
+    expect(entries).toHaveLength(38);
     expect(new Set(urls)).toHaveLength(entries.length);
     const landingUrls = [
       `${SITE_URL}/jangnal`,
@@ -34,6 +34,7 @@ describe("SEO metadata routes", () => {
     ];
     expect(urls.sort()).toEqual([SITE_URL, `${SITE_URL}/about`, `${SITE_URL}/en`, `${SITE_URL}/onnuri`, `${SITE_URL}/privacy`, `${SITE_URL}/terms`, ...landingUrls, ...indexableUrls].sort());
     expect(urls).not.toContain(`${SITE_URL}${encodeURI("/markets/삽교시장-09e8d20c")}`);
+    expect(urls).not.toContain(`${SITE_URL}${encodeURI("/markets/고성오일시장-709aad4b")}`);
     expect(urls.filter((url) => /[가-힣]/.test(url))).toEqual([]);
   });
 

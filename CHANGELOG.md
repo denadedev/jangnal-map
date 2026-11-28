@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.22.3] - 2026-11-28
+
+### Changed
+
+- 검색 색인(sitemap·robots)에는 검토 시장 92곳 중 Search Console에서 노출이 확인된 18곳(`lib/search-focus-markets.ts`)과 승인된 방문자 제보가 있는 시장만 올린다. 나머지 검토 시장 페이지는 그대로 열리고 링크도 따라가지만 `noindex, follow`로 바꾸고 sitemap에서 뺐다. sitemap은 112개 → 38개(제보 시장 포함 시 더 늘어남)다.
+- 근거: Google이 10월 중순 색인을 23개에서 3개로 거둬 간 뒤 sitemap 82개는 한 번도 크롤링하지 않았고, 시장 상세 글은 92곳 모두 460~690자로 비슷하게 짧다. 수요가 확인된 페이지에 크롤링을 모으고 사이트 평균 품질을 올리려는 것이다. 되돌리려면 목록을 넓히거나 `isMarketInSearch`를 `isMarketIndexable`로 바꾸면 된다.
+
 ## [0.4.22.2] - 2026-11-16
 
 ### Fixed

@@ -3,6 +3,7 @@ import type { MarketEditorialContent } from "../market-editorial";
 import type { MarketHighlight } from "../market-highlight";
 import { getMarketBrowsePath, createMarketSlug } from "../market-path";
 import { getMarketDisplayName } from "../market-display-name";
+import { SEARCH_FOCUS_MARKET_IDS } from "../search-focus-markets";
 import { getMarketDistrict, getMarketRegion, REGIONS, type Region, type RegionSlug } from "../region";
 import { buildRegionGuide } from "../region-guide";
 import { getPatternOf, type DayPattern, type MarketLink } from "../jangnal-dates";
@@ -46,6 +47,9 @@ export function createCatalog({ markets, editorial, highlights }: CatalogSnapsho
 
   const isMarketIndexable = (market: PublicMarket): boolean =>
     market.status === "운영" && market.schedule.kind !== "unknown" && reviewedMarketIds.has(market.id);
+  // 페이지는 있지만 검색 색인(sitemap·robots)에는 수요가 확인됐거나 방문자 제보가 있는 시장만 올린다.
+  const isMarketInSearch = (market: PublicMarket): boolean =>
+    isMarketIndexable(market) && (SEARCH_FOCUS_MARKET_IDS.has(market.id) || highlightsByMarket.has(market.id));
 
   const periodicMarkets = markets.filter((market) => market.status === "운영" && market.schedule.kind === "digit-pair");
   const regionMarkets = new Map<RegionSlug, PublicMarket[]>(REGIONS.map((region) => [
@@ -75,6 +79,7 @@ export function createCatalog({ markets, editorial, highlights }: CatalogSnapsho
     /** 승인된 방문자 제보 전부, 최근 승인 순. 지도 마커·목록의 이야기 표시에 쓴다. */
     recentHighlights: (): MarketHighlight[] => recentHighlights,
     isMarketIndexable,
+    isMarketInSearch,
     findRelatedMarkets(market: PublicMarket, limit = 6): PublicMarket[] {
       const prefix = addressPrefix(market);
       if (!prefix) return [];

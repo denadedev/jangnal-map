@@ -50,7 +50,7 @@ export async function generateMetadata({ params }: MarketPageProps): Promise<Met
     title: seo.title,
     description: seo.description,
     alternates: { canonical: url },
-    robots: catalog.isMarketIndexable(market) ? undefined : { index: false, follow: true },
+    robots: catalog.isMarketInSearch(market) ? undefined : { index: false, follow: true },
     openGraph: {
       images: [OG_IMAGE],
       title: seo.title,

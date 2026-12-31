@@ -1,5 +1,5 @@
 import type { PublicMarket } from "../lib/market";
-import type { DateRange } from "../lib/schedule";
+import { getNextMarketDate, isUnconfirmedThirtyFirst, type DateRange } from "../lib/schedule";
 import { getMarketBrowsePath } from "../lib/market-path";
 import { formatDistance, formatMarketTiming, formatSchedulePattern, getDistanceKm, type Coordinates } from "../lib/market-view";
 import type { Locale } from "../lib/locale";
@@ -42,6 +42,7 @@ export function MarketList({ locale = "ko", getMarketHref, markets, inactiveMark
   const renderItems = (items: PublicMarket[], inactive: boolean) => (
     <ul className="market-list" aria-label={inactive ? locale === "en" ? "Markets outside the selected dates" : "선택 기간 밖의 검색된 시장" : ui.resultsLabel}>
       {items.map((market) => {
+        const nextDate = inactive ? null : getNextMarketDate(market, referenceDate);
         const distance = currentLocation && market.latitude !== null && market.longitude !== null
           ? getDistanceKm(currentLocation, { latitude: market.latitude, longitude: market.longitude })
           : null;
@@ -75,6 +76,7 @@ export function MarketList({ locale = "ko", getMarketHref, markets, inactiveMark
               <span lang={market.roadAddress || market.lotAddress ? "ko" : undefined}>{market.roadAddress ?? market.lotAddress ?? ui.addressMissing}</span>
               {distance !== null ? <span className="distance-label">{locale === "en" ? "From your location" : "현재 위치에서"} <b>{formatDistance(distance)}</b></span> : null}
               {market.latitude === null || market.longitude === null ? <em>{ui.locationMissing}</em> : null}
+              {nextDate && isUnconfirmedThirtyFirst(market, nextDate) ? <em className="market-date-status">{ui.thirtyFirstCheck}</em> : null}
               {!inactive && market.schedule.kind === "daily" ? <em className="market-date-status">{locale === "en" ? "Regular daily schedule" : "매일 운영 일정"}</em> : null}
               {inactive ? <em className="market-date-status">{market.schedule.kind === "unknown"
                 ? ui.scheduleUnconfirmed

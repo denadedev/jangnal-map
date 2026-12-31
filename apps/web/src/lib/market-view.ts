@@ -111,9 +111,10 @@ export function formatScheduleDates(market: Pick<PublicMarket, "schedule">): str
 
   const days = market.schedule.days;
   const dates = Array.from({ length: 31 }, (_, index) => index + 1)
-    .filter((day) => days.includes(day % 10))
+    .filter((day) => days.includes(day % 10) && !(market.schedule.kind === "digit-pair" && market.schedule.skipsThirtyFirst && day === 31))
     .map((day) => `${day}일`)
     .join("·");
+  if (market.schedule.skipsThirtyFirst) return `${dates}(31일은 장이 서지 않음)`;
   return market.schedule.skipsFirstAfterThirtyFirst ? `${dates}(31일 장이 선 다음 날 1일은 쉼)` : dates;
 }
 

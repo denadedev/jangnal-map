@@ -1,6 +1,6 @@
 import type { PublicMarket } from "../lib/market";
 import { formatKoreanDate, formatMarketType, getDday } from "../lib/market-view";
-import { getMarketDates, getNextMarketDate } from "../lib/schedule";
+import { getMarketDates, getNextMarketDate, isUnconfirmedThirtyFirst } from "../lib/schedule";
 import type { Locale } from "../lib/locale";
 import { getUiCopy } from "../lib/ui-copy";
 
@@ -44,6 +44,7 @@ export function MarketPreview({ locale = "ko", market, today, selectedDate, onOp
         <strong>{market.schedule.kind === "digit-pair" ? ui.nextMarketDay : ui.scheduleLabel}</strong>
         <span>{scheduleText}{ddayText}</span>
       </div>
+      {nextDate && isUnconfirmedThirtyFirst(market, nextDate) ? <p className="market-preview-note">{ui.thirtyFirstCheck}</p> : null}
       <p className="market-preview-address" title={address} lang={market.roadAddress || market.lotAddress ? "ko" : undefined}>{address}</p>
       <button type="button" className="market-preview-detail" onClick={onOpenDetail}>{ui.viewDetail}</button>
     </article>

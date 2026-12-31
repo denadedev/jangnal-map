@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { getMarketDates, getNextMarketDate } from "./schedule";
+import { getMarketDates, getNextMarketDate, isUnconfirmedThirtyFirst } from "./schedule";
 
 const market = (days: [number, number]) => ({ schedule: { kind: "digit-pair" as const, days } });
 
@@ -88,6 +88,37 @@ describe("getMarketDates with the first-day exception", () => {
 
   it("finds the 6th as the next market day after a skipped 1st", () => {
     expect(getNextMarketDate(daejeong, new Date(2026, 7, 1))).toEqual(new Date(2026, 7, 6));
+  });
+});
+
+describe("getMarketDates with the 31st exception", () => {
+  const banyawol = { schedule: { kind: "digit-pair" as const, days: [1, 6] as [number, number], skipsThirtyFirst: true as const } };
+
+  it("skips the 31st and keeps the following 1st", () => {
+    const dates = getMarketDates(banyawol, { start: new Date(2026, 11, 26), end: new Date(2027, 0, 6) });
+
+    expect(dateParts(dates)).toEqual([
+      [2026, 12, 26],
+      [2027, 1, 1],
+      [2027, 1, 6],
+    ]);
+  });
+
+  it("finds the 1st as the next market day from the 31st", () => {
+    expect(getNextMarketDate(banyawol, new Date(2026, 11, 31))).toEqual(new Date(2027, 0, 1));
+  });
+});
+
+describe("isUnconfirmedThirtyFirst", () => {
+  const pair = (days: [number, number], flags = {}) => ({ schedule: { kind: "digit-pair" as const, days, ...flags } });
+
+  it("flags the 31st only for 1·6 markets without a checked 31st rule", () => {
+    expect(isUnconfirmedThirtyFirst(pair([1, 6]), new Date(2026, 11, 31))).toBe(true);
+    expect(isUnconfirmedThirtyFirst(pair([1, 6]), new Date(2027, 0, 1))).toBe(false);
+    expect(isUnconfirmedThirtyFirst(pair([2, 7]), new Date(2026, 11, 31))).toBe(false);
+    expect(isUnconfirmedThirtyFirst(pair([1, 6], { skipsFirstAfterThirtyFirst: true }), new Date(2026, 11, 31))).toBe(false);
+    expect(isUnconfirmedThirtyFirst(pair([1, 6], { skipsThirtyFirst: true }), new Date(2026, 11, 31))).toBe(false);
+    expect(isUnconfirmedThirtyFirst({ schedule: { kind: "daily" as const } }, new Date(2026, 11, 31))).toBe(false);
   });
 });
 

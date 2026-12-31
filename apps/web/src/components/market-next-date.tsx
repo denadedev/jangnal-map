@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import type { PublicMarket } from "../lib/market";
 import { getKoreaCalendarDate } from "../lib/korea-date";
 import { formatKoreanDate, formatSchedulePattern, getDday } from "../lib/market-view";
-import { getNextMarketDate } from "../lib/schedule";
+import { getNextMarketDate, isUnconfirmedThirtyFirst } from "../lib/schedule";
 
 interface MarketNextDateProps {
   market: PublicMarket;
@@ -52,6 +52,7 @@ export function MarketNextDate({ market, initialToday }: MarketNextDateProps) {
       <p>다음 장날</p>
       <strong>{nextDate ? formatKoreanDate(nextDate) : formatSchedulePattern(market)}</strong>
       {dday !== null ? <span>{dday === 0 ? "오늘 장날" : `D-${dday}`}</span> : null}
+      {nextDate && isUnconfirmedThirtyFirst(market, nextDate) ? <p>1·6일장은 31일에 장이 서는지 시장마다 달라요. 31일은 시장에 확인하세요.</p> : null}
     </section>
   );
 }

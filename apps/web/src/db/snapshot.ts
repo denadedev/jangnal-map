@@ -44,7 +44,7 @@ export function assembleSnapshot(rows: SeedRows): CatalogSnapshot {
     const schedule = schedules.get(row.id)!;
     const days = (scheduleDays.get(schedule.id) ?? []).map((day) => day.dayDigit).sort((a, b) => dayOrder(a) - dayOrder(b));
     const marketSchedule: MarketSchedule = schedule.kind === "digit-pair"
-      ? { kind: "digit-pair", days: days as [number, number], ...(schedule.skipsFirstAfter31st ? { skipsFirstAfterThirtyFirst: true as const } : {}) }
+      ? { kind: "digit-pair", days: days as [number, number], ...(schedule.skipsFirstAfter31st ? { skipsFirstAfterThirtyFirst: true as const } : {}), ...(schedule.skips31st ? { skipsThirtyFirst: true as const } : {}) }
       : schedule.kind === "daily" ? { kind: "daily" } : { kind: "unknown", raw: schedule.raw ?? "" };
     const stats = onnuri.get(row.id);
     const referenceDate = row.referenceDate ?? null;

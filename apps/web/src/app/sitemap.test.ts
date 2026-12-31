@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { createCatalog } from "../lib/catalog/catalog";
 import { loadJsonSnapshot } from "../lib/catalog/json-source";
-import { SITE_URL } from "../lib/market-seo";
+import { getMarketPagePath, SITE_URL } from "../lib/market-seo";
 
 const snapshot = loadJsonSnapshot();
 vi.mock("../lib/catalog/load", () => ({
@@ -16,6 +16,7 @@ vi.mock("../lib/catalog/load", () => ({
 }));
 
 const { default: sitemap } = await import("./sitemap");
+const { default: naverSitemap } = await import("./naver/sitemap");
 
 describe("sitemap", () => {
   it("moves lastModified to the latest approved visitor story, as a YYYY-MM-DD date", async () => {
@@ -29,5 +30,19 @@ describe("sitemap", () => {
 
     expect(urls).toContain(`${SITE_URL}${encodeURI("/markets/고성오일시장-709aad4b")}`);
     expect(urls).not.toContain(`${SITE_URL}${encodeURI("/markets/곡성기차마을전통시장-63284498")}`);
+  });
+});
+
+describe("Naver sitemap", () => {
+  it("adds every reviewed market page on top of the Google sitemap", async () => {
+    const { markets, isMarketIndexable } = createCatalog(snapshot);
+    const marketUrls = markets.filter(isMarketIndexable).map((market) => `${SITE_URL}${encodeURI(getMarketPagePath(market))}`);
+    const naverUrls = (await naverSitemap()).map(({ url }) => url);
+    const googleUrls = (await sitemap()).map(({ url }) => url);
+
+    expect(marketUrls).toHaveLength(92);
+    expect(new Set(naverUrls)).toEqual(new Set([...googleUrls, ...marketUrls]));
+    expect(new Set(naverUrls)).toHaveLength(naverUrls.length);
+    expect(naverUrls).toContain(`${SITE_URL}${encodeURI("/markets/곡성기차마을전통시장-63284498")}`);
   });
 });

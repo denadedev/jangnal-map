@@ -66,6 +66,7 @@ export const marketSchedules = pgTable("market_schedules", {
   raw: text("raw").notNull().default(""),
   kind: text("kind").notNull(),
   skipsFirstAfter31st: boolean("skips_first_after_31st").notNull().default(false),
+  skips31st: boolean("skips_31st").notNull().default(false),
   sourceId: uuid("source_id").references(() => sources.id),
   checkedAt: date("checked_at"),
 }, (t) => [

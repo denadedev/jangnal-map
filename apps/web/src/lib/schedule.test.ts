@@ -91,6 +91,24 @@ describe("getMarketDates with the first-day exception", () => {
   });
 });
 
+describe("getMarketDates with the 31st exception", () => {
+  const banyawol = { schedule: { kind: "digit-pair" as const, days: [1, 6] as [number, number], skipsThirtyFirst: true as const } };
+
+  it("skips the 31st and keeps the following 1st", () => {
+    const dates = getMarketDates(banyawol, { start: new Date(2026, 11, 26), end: new Date(2027, 0, 6) });
+
+    expect(dateParts(dates)).toEqual([
+      [2026, 12, 26],
+      [2027, 1, 1],
+      [2027, 1, 6],
+    ]);
+  });
+
+  it("finds the 1st as the next market day from the 31st", () => {
+    expect(getNextMarketDate(banyawol, new Date(2026, 11, 31))).toEqual(new Date(2027, 0, 1));
+  });
+});
+
 describe("getNextMarketDate", () => {
   it("uses today for daily markets and no date for unknown schedules", () => {
     const from = new Date(2026, 8, 7);

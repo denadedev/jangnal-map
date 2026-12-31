@@ -27429,7 +27429,8 @@
       "days": [
         1,
         6
-      ]
+      ],
+      "skipsThirtyFirst": true
     },
     "phone": null,
     "hasParking": true,
@@ -27450,6 +27451,11 @@
         "name": "소상공인시장진흥공단 전국 온누리상품권 가맹점 현황",
         "url": "https://www.data.go.kr/data/3060079/fileData.do?recommendDataYn=Y"
       }
+    },
+    "scheduleSource": {
+      "name": "전국시장정보 대구 오일장 가이드",
+      "url": "https://mapsgo.co.kr/guide/daegu",
+      "checkedAt": "2026-12-31"
     }
   },
   {

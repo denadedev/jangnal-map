@@ -16,9 +16,11 @@ type DigitPairSchedule = Extract<MarketSchedule, { kind: "digit-pair" }>;
 const followsThirtyFirst = (date: Date): boolean =>
   date.getDate() === 1 && new Date(date.getFullYear(), date.getMonth(), 0).getDate() === 31;
 
-// 일부 1·6일장은 31일에 장을 열고 다음 날 1일은 쉰다.
+// 일부 1·6일장은 31일에 장을 열고 다음 날 1일은 쉰다. 반대로 31일은 쉬고 1일에만 여는 곳도 있다.
 const hasMarketDayEnding = (date: Date, schedule: DigitPairSchedule): boolean =>
-  schedule.days.includes(date.getDate() % 10) && !(schedule.skipsFirstAfterThirtyFirst && followsThirtyFirst(date));
+  schedule.days.includes(date.getDate() % 10)
+  && !(schedule.skipsFirstAfterThirtyFirst && followsThirtyFirst(date))
+  && !(schedule.skipsThirtyFirst && date.getDate() === 31);
 
 export function getMarketDates(market: ScheduledMarket, range: DateRange): Date[] {
   const start = atStartOfDay(range.start);

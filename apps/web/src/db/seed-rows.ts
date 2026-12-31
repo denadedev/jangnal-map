@@ -117,6 +117,7 @@ export function buildSeedRows(
       raw: market.scheduleRaw,
       kind: schedule.kind,
       skipsFirstAfter31st: schedule.kind === "digit-pair" && schedule.skipsFirstAfterThirtyFirst === true,
+      skips31st: schedule.kind === "digit-pair" && schedule.skipsThirtyFirst === true,
       sourceId: market.scheduleSource ? sourceIds.get(market.scheduleSource.url)! : null,
       checkedAt: market.scheduleSource?.checkedAt ?? null,
     });

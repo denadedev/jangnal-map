@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { getMarketDates, getNextMarketDate } from "./schedule";
+import { getMarketDates, getNextMarketDate, isUnconfirmedThirtyFirst } from "./schedule";
 
 const market = (days: [number, number]) => ({ schedule: { kind: "digit-pair" as const, days } });
 
@@ -106,6 +106,19 @@ describe("getMarketDates with the 31st exception", () => {
 
   it("finds the 1st as the next market day from the 31st", () => {
     expect(getNextMarketDate(banyawol, new Date(2026, 11, 31))).toEqual(new Date(2027, 0, 1));
+  });
+});
+
+describe("isUnconfirmedThirtyFirst", () => {
+  const pair = (days: [number, number], flags = {}) => ({ schedule: { kind: "digit-pair" as const, days, ...flags } });
+
+  it("flags the 31st only for 1·6 markets without a checked 31st rule", () => {
+    expect(isUnconfirmedThirtyFirst(pair([1, 6]), new Date(2026, 11, 31))).toBe(true);
+    expect(isUnconfirmedThirtyFirst(pair([1, 6]), new Date(2027, 0, 1))).toBe(false);
+    expect(isUnconfirmedThirtyFirst(pair([2, 7]), new Date(2026, 11, 31))).toBe(false);
+    expect(isUnconfirmedThirtyFirst(pair([1, 6], { skipsFirstAfterThirtyFirst: true }), new Date(2026, 11, 31))).toBe(false);
+    expect(isUnconfirmedThirtyFirst(pair([1, 6], { skipsThirtyFirst: true }), new Date(2026, 11, 31))).toBe(false);
+    expect(isUnconfirmedThirtyFirst({ schedule: { kind: "daily" as const } }, new Date(2026, 11, 31))).toBe(false);
   });
 });
 

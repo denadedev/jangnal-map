@@ -24,6 +24,20 @@ const market: PublicMarket = {
 };
 
 describe("MarketList", () => {
+  it("asks visitors to check a 1·6 market's unconfirmed 31st", () => {
+    const pair = { ...market, schedule: { kind: "digit-pair" as const, days: [1, 6] as [number, number] } };
+    const props = { selectedId: null, onSelect: () => undefined, onReset: () => undefined, currentLocation: null };
+    const { rerender } = render(<MarketList markets={[pair]} referenceDate={new Date(2026, 11, 31)} {...props} />);
+    expect(screen.getByText("31일은 시장에 확인하세요")).toBeInTheDocument();
+
+    rerender(<MarketList markets={[pair]} referenceDate={new Date(2027, 0, 1)} {...props} />);
+    expect(screen.queryByText("31일은 시장에 확인하세요")).not.toBeInTheDocument();
+
+    rerender(<MarketList markets={[{ ...pair, schedule: { ...pair.schedule, skipsFirstAfterThirtyFirst: true as const } }]} referenceDate={new Date(2026, 11, 31)} {...props} />);
+    expect(screen.queryByText("31일은 시장에 확인하세요")).not.toBeInTheDocument();
+  });
+
+
   it("uses the home selection URL for an unreviewed market", () => {
     render(<MarketList
       markets={[market]}

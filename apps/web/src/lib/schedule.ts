@@ -48,3 +48,13 @@ export function getNextMarketDate(market: ScheduledMarket, from: Date): Date | n
 
   return date;
 }
+
+/** 1·6일장의 31일은 시장마다 열기도 쉬기도 한다. 근거로 확인한 시장(두 예외 플래그)이 아니면 31일 장날은 확인 안내를 붙인다. */
+export function isUnconfirmedThirtyFirst(market: ScheduledMarket, date: Date): boolean {
+  const { schedule } = market;
+  return date.getDate() === 31
+    && schedule.kind === "digit-pair"
+    && schedule.days.includes(1)
+    && !schedule.skipsFirstAfterThirtyFirst
+    && !schedule.skipsThirtyFirst;
+}

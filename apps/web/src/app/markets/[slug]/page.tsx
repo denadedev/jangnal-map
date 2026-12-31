@@ -50,7 +50,8 @@ export async function generateMetadata({ params }: MarketPageProps): Promise<Met
     title: seo.title,
     description: seo.description,
     alternates: { canonical: url },
-    robots: catalog.isMarketInSearch(market) ? undefined : { index: false, follow: true },
+    // 검색 집중 목록 밖 시장은 Google에서만 뺀다. 네이버 등 다른 검색엔진에는 열어 둔다.
+    robots: catalog.isMarketInSearch(market) ? undefined : { index: true, follow: true, googleBot: { index: false, follow: true } },
     openGraph: {
       images: [OG_IMAGE],
       title: seo.title,

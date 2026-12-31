@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.4.22.5] - 2027-01-01
+
+### Changed
+
+- 검색 집중 목록 밖 시장 페이지(73곳)의 `noindex`를 Google에만 적용한다. 0.4.22.3에서 넣은 `noindex`는 모든 검색엔진에 걸리는 값이라 네이버에서도 빠지는 설정이었다. 이제 일반 `robots`는 `index, follow`, `googlebot`만 `noindex, follow`로 낸다. Google sitemap(`/sitemap.xml`)과 색인 대상은 그대로다.
+
+### Added
+
+- 네이버 서치어드바이저 제출용 `/naver/sitemap.xml`을 더했다. 공통 페이지와 검토 시장 92곳을 모두 담는다. Google에는 `noindex`인 시장이 섞여 있어 `robots.txt`에는 적지 않는다.
+
 ## [0.4.22.4] - 2026-12-31
 
 ### Fixed

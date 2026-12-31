@@ -47,7 +47,7 @@ export function createCatalog({ markets, editorial, highlights }: CatalogSnapsho
 
   const isMarketIndexable = (market: PublicMarket): boolean =>
     market.status === "운영" && market.schedule.kind !== "unknown" && reviewedMarketIds.has(market.id);
-  // 페이지는 있지만 검색 색인(sitemap·robots)에는 수요가 확인됐거나 방문자 제보가 있는 시장만 올린다.
+  // 페이지는 있지만 Google 색인(sitemap·googlebot)에는 수요가 확인됐거나 방문자 제보가 있는 시장만 올린다.
   const isMarketInSearch = (market: PublicMarket): boolean =>
     isMarketIndexable(market) && (SEARCH_FOCUS_MARKET_IDS.has(market.id) || highlightsByMarket.has(market.id));
 

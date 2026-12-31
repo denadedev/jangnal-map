@@ -1,4 +1,5 @@
-// 검색 색인에 올리는 시장. 나머지 검토 시장 페이지는 그대로 열리지만 noindex로 두고 sitemap에서 뺀다.
+// Google 색인에 올리는 시장. 나머지 검토 시장 페이지는 그대로 열리지만 googlebot에만 noindex로 두고 sitemap에서 뺀다.
+// 네이버 등 다른 검색엔진에는 검토 시장을 모두 열고, 네이버에는 /naver/sitemap.xml을 따로 제출한다.
 // Google이 사이트 전체를 얕다고 보고 색인을 거둬 간 뒤(2026-10 중순) 수요가 확인된 페이지에 크롤링을 모으려는 것이다.
 // 근거: Search Console 실적 3개월(2026-09-21~11-26)에 노출이 5회 이상 잡힌 시장. 승인된 방문자 제보가 있는 시장은 따로 자동 포함한다.
 export const SEARCH_FOCUS_MARKET_IDS: ReadonlySet<string> = new Set([
